@@ -1,0 +1,67 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+[package]
+name = "nanobook-broker"
+version = "0.10.1"
+edition = "2024"
+rust-version = "1.88"
+description = "Broker abstraction and IBKR/Binance adapters for nanobook execution workflows"
+license = "MIT"
+repository = "https://github.com/BoringQuantSystems/nanobook"
+homepage = "https://github.com/BoringQuantSystems/nanobook"
+documentation = "https://docs.rs/nanobook-broker"
+
+[features]
+# `rustls` is the default TLS backend for the optional `binance` HTTPS
+# client; it is a no-op when `binance` is not enabled (reqwest stays
+# out of the build). Switching to `native-tls` is opt-in via
+# `--no-default-features --features "binance native-tls"`.
+default = ["rustls"]
+ibkr = ["dep:ibapi", "dep:log"]
+binance = ["dep:reqwest", "dep:hmac", "dep:hex", "dep:serde", "dep:serde_json", "dep:log", "dep:zeroize", "dep:chrono", "dep:uuid", "dep:tokio", "dep:tokio-tungstenite", "dep:futures-util"]
+# reqwest 0.13 renamed `rustls-tls` to `rustls`, which now pulls in the
+# aws-lc-rs provider and rustls-platform-verifier (OS trust store) rather
+# than bundling webpki-roots.
+rustls = ["reqwest?/rustls"]
+native-tls = ["reqwest?/native-tls"]
+strict-market-reject = ["ibkr"]
+
+[dependencies]
+nanobook = { version = "0.19", path = "..", features = ["serde"] }
+thiserror = "2.0"
+sha2 = "0.11"
+
+# IBKR dependencies (optional)
+ibapi = { version = "2.7", default-features = false, features = ["sync"], optional = true }
+log = { version = "0.4", optional = true }
+
+# Binance dependencies (optional). TLS backend is selected via the
+# `rustls` (default) / `native-tls` feature flags, NOT via features
+# here. Pinning a TLS backend here would conflict with the
+# crate-level selector and drag vendored OpenSSL into every build.
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "json"], optional = true }
+hmac = { version = "0.13", optional = true }
+hex = { version = "0.4", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+zeroize = { version = "1.8", features = ["zeroize_derive"], optional = true }
+chrono = { version = "0.4", features = ["serde"], optional = true }
+uuid = { version = "1.11", features = ["v4"], optional = true }
+tokio = { version = "1.0", features = ["full"], optional = true }
+tokio-tungstenite = { version = "0.30", optional = true }
+futures-util = { version = "0.3", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1.0", features = ["full"] }
+serde_json = "1"
+
+[[test]]
+name = "binance_audit_idempotency"
+required-features = ["binance"]
+
+[lints.clippy]
+# Our dollar.cents digit grouping convention (e.g. 100_00 = $100.00). Declared
+# here rather than as a crate-root attribute because every file under tests/ is
+# its own crate root, so an attribute in lib.rs cannot reach the integration
+# tests -- which is where most of these literals live.
+inconsistent_digit_grouping = "allow"

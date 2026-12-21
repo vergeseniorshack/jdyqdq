@@ -1,0 +1,98 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+[workspace]
+members = [".", "python", "rebalancer", "broker", "risk"]
+# `fuzz/` is its own nightly-only workspace (libfuzzer-sys requires
+# rustc nightly). Exclude it so stable `cargo build --workspace`
+# does not attempt to compile fuzz targets.
+exclude = ["fuzz"]
+resolver = "2"
+
+[package]
+name = "nanobook"
+version = "0.19.3"
+edition = "2024"
+rust-version = "1.88"
+description = "Deterministic Rust execution engine for trading backtests: limit-order book whose core matching rules are proved on a Lean model and tested against it, portfolio simulation, metrics, risk checks, and Python bindings"
+license = "MIT"
+repository = "https://github.com/BoringQuantSystems/nanobook"
+homepage = "https://github.com/BoringQuantSystems/nanobook"
+documentation = "https://docs.rs/nanobook"
+readme = "README.md"
+keywords = ["orderbook", "trading", "matching-engine", "risk-management", "formal-verification"]
+categories = ["simulation", "algorithms"]
+authors = ["Ricardo Frantz"]
+
+[dependencies]
+rustc-hash = "2.1"  # FxHash - fast non-cryptographic hash
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+rayon = { version = "1", optional = true }
+rand = { version = "0.10", optional = true }
+rand_chacha = { version = "0.10", optional = true }
+rand_distr = { version = "0.6", optional = true }
+
+[features]
+default = ["event-log"]
+event-log = []  # Enable event recording for replay (disable for max perf)
+serde = ["dep:serde", "dep:serde_json"]
+persistence = ["serde", "event-log", "dep:serde_json"]
+portfolio = []
+parallel = ["portfolio", "dep:rayon"]
+itch = ["persistence"]
+scenarios = ["dep:rand", "dep:rand_chacha", "dep:rand_distr"]
+
+[dev-dependencies]
+criterion = { version = "0.8", features = ["html_reports"] }
+proptest = "1.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"  # reference-parity golden-fixture tests
+
+[[bin]]
+name = "lob"
+path = "src/bin/lob.rs"
+
+[[bin]]
+name = "corpus-replay"
+path = "src/bin/corpus-replay.rs"
+required-features = ["serde"]
+
+[[bench]]
+name = "throughput"
+harness = false
+
+[[bench]]
+name = "portfolio"
+harness = false
+required-features = ["portfolio"]
+
+[[bench]]
+name = "stops"
+harness = false
+
+[[bench]]
+name = "scenarios"
+harness = false
+required-features = ["scenarios"]
+
+[[example]]
+name = "itch-replay"
+path = "examples/itch-replay/replay.rs"
+required-features = ["itch"]
+
+[[test]]
+name = "reference_parity"
+# Uses portfolio::metrics::compute_metrics. Indicator-only tests would
+# work unconditionally, but gating the whole target keeps the Cargo
+# configuration simple — enable via --all-features or --features portfolio.
+required-features = ["portfolio"]
+
+[[test]]
+name = "catastrophic_cancellation"
+# Uses portfolio::metrics::{rolling_sharpe, rolling_volatility}. Same
+# rationale as reference_parity: gate on portfolio.
+required-features = ["portfolio"]
+
+[[test]]
+name = "regression_position_overflow"
+# Uses Portfolio and Position from the portfolio feature.
+required-features = ["portfolio"]

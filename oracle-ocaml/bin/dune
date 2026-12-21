@@ -1,0 +1,8 @@
+(executable
+ (name replay_bin)
+ (public_name replay)
+ (libraries oracle_lib))
+
+(executable
+ (name triage)
+ (libraries oracle_lib))

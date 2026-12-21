@@ -1,0 +1,23 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+messages=291913
+emitted_events=41320
+event_count.add=36269
+event_count.execute=81
+event_count.cancel=38
+event_count.delete=4480
+event_count.replace=210
+event_count.trade=242
+add_orders=36269
+executions=81
+cancels=38
+deletes=4480
+replaces=210
+trades=243
+ignored=237455
+unknown_reductions=13138
+invariant_violations=0
+open_orders=31729
+unique_symbols=3650
+total_volume=11719547
+first_timestamp=34200000103148
+last_timestamp=34200099999066

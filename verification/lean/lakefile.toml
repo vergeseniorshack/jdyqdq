@@ -1,0 +1,11 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+name = "nanobook"
+version = "0.1.0"
+defaultTargets = ["Nanobook", "nanobook-replay"]
+
+[[lean_lib]]
+name = "Nanobook"
+
+[[lean_exe]]
+name = "nanobook-replay"
+root = "Main"
